@@ -12,10 +12,11 @@ function toCard(row: CardRow): Card {
   return { id: String(row.id), title: row.title, isDone: row.is_done, isUrgent: row.is_urgent };
 }
 
-export async function getAll(): Promise<Card[]> {
-  const result = await pool.query<CardRow>(
-    "SELECT id, title, is_done, is_urgent FROM cards ORDER BY created_at DESC, id DESC",
-  );
+export async function getAll(hideDone = false): Promise<Card[]> {
+  const query = hideDone
+    ? "SELECT id, title, is_done, is_urgent FROM cards WHERE is_done = $1 ORDER BY created_at DESC, id DESC"
+    : "SELECT id, title, is_done, is_urgent FROM cards ORDER BY created_at DESC, id DESC";
+  const result = await pool.query<CardRow>(query, hideDone ? [false] : []);
   return result.rows.map(toCard);
 }
 

@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import * as cardsService from "../services/cards.service.ts";
 
 export async function getAll(_req: Request, res: Response) {
-  res.json(await cardsService.getAll());
+  res.json(await cardsService.getAll(res.locals.hideDone));
 }
 
 export async function create(req: Request, res: Response) {
