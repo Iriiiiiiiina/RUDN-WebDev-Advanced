@@ -11,6 +11,8 @@ if (!testUrl || testUrl === process.env.DATABASE_URL || !new URL(testUrl).pathna
 process.env.DATABASE_URL = testUrl;
 const { app } = await import("../index.ts");
 const { pool } = await import("../db/pool.ts");
+const usersRepository = await import("../repositories/users.repository.ts");
+const cardsRepository = await import("../repositories/cards.repository.ts");
 
 test("Карточки, фильтр, регистрация и права доступа", async (t) => {
   await pool.query(await readFile(new URL("../db/schema.sql", import.meta.url), "utf8"));
@@ -72,9 +74,10 @@ test("Карточки, фильтр, регистрация и права до�
       for (const body of [{ email: "bad", password: "test1234" }, { email: "short@example.com", password: "123" }, {}]) {
         assert.equal((await request("/auth/register", "POST", body)).status, 400);
       }
-      const hashes = await pool.query("SELECT password_hash FROM users WHERE email IN ($1, $2)", ["ivan@example.com", "petr@example.com"]);
-      assert.notEqual(hashes.rows[0].password_hash, hashes.rows[1].password_hash);
-      assert.ok(hashes.rows.every((row) => /^\$2b\$10\$/.test(row.password_hash) && row.password_hash.length === 60));
+      const users = await Promise.all(["ivan@example.com", "petr@example.com"].map(usersRepository.findByEmailWithHash));
+      assert.ok(users[0] && users[1]);
+      assert.notEqual(users[0].passwordHash, users[1].passwordHash);
+      assert.ok(users.every((user) => user && /^\$2b\$10\$/.test(user.passwordHash) && user.passwordHash.length === 60));
     });
     await t.test("вход, cookie, содержимое JWT и выход", async () => {
       const bad = await request("/auth/login", "POST", { email: "anna@example.com", password: "wrong" });
@@ -112,10 +115,10 @@ test("Карточки, фильтр, регистрация и права до�
       const made = await request("/cards", "POST", { title: "  Проверка автора  ", ownerId: 2 }, anna);
       assert.equal(made.status, 201);
       assert.equal(made.body.title, "Проверка автора");
-      const owner = await pool.query("SELECT owner_id FROM cards WHERE id = $1", [Number(made.body.id)]);
-      assert.equal(owner.rows[0].owner_id, 1);
+      const card = await cardsRepository.findById(Number(made.body.id));
+      assert.equal(card?.ownerId, 1);
       assert.equal((await request("/cards/3", "DELETE", undefined, anna)).status, 403);
-      assert.equal((await pool.query("SELECT id FROM cards WHERE id = $1", [3])).rowCount, 1);
+      assert.ok(await cardsRepository.findById(3));
       assert.equal((await request("/cards/3", "DELETE", undefined, boris)).status, 204);
       assert.equal((await request("/cards/1", "DELETE", undefined, boris)).status, 204);
       assert.equal((await request("/cards/" + made.body.id, "DELETE", undefined, anna)).status, 204);
