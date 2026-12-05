@@ -7,9 +7,11 @@ import { validateCardDone } from "../middleware/validateCardDone.ts";
 
 import { validateCardFilter } from "../middleware/validateCardFilter.ts";
 
+import { requireAuth } from "../middleware/requireAuth.ts";
+
 export const cardsRouter = Router();
 cardsRouter.get("/", validateCardFilter, cardsController.getAll);
-cardsRouter.post("/", validateNewCard, cardsController.create);
-cardsRouter.delete("/:id", cardsController.remove);
+cardsRouter.post("/", requireAuth, validateNewCard, cardsController.create);
+cardsRouter.delete("/:id", requireAuth, cardsController.remove);
 
-cardsRouter.patch("/:id", validateCardDone, cardsController.setDone);
+cardsRouter.patch("/:id", requireAuth, validateCardDone, cardsController.setDone);
