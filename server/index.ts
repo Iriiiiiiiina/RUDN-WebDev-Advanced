@@ -5,7 +5,7 @@ import type { ErrorRequestHandler } from "express";
 
 import { authRouter } from "./routes/auth.routes.ts";
 
-const app = express();
+export const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
@@ -26,6 +26,8 @@ const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
 };
 app.use(handleError);
 
-app.listen(3001, () => {
-  console.log("Сервер запущен: http://localhost:3001");
-});
+if (import.meta.main) {
+  app.listen(3001, () => {
+    console.log("Сервер запущен: http://localhost:3001");
+  });
+}
