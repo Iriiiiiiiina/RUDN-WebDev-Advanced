@@ -1,11 +1,13 @@
 import { cardsRouter } from "./routes/cards.routes.ts";
 import express from "express";
+import cookieParser from "cookie-parser";
 import type { ErrorRequestHandler } from "express";
 
 import { authRouter } from "./routes/auth.routes.ts";
 
 const app = express();
 app.use(express.json());
+app.use(cookieParser());
 
 app.use("/cards", cardsRouter);
 app.use("/auth", authRouter);

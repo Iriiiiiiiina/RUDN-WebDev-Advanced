@@ -10,3 +10,13 @@ export function validateCredentials(req: Request, res: Response, next: NextFunct
   req.body.email = email.trim().toLowerCase();
   next();
 }
+
+export function validateLoginCredentials(req: Request, res: Response, next: NextFunction) {
+  const { email, password } = req.body ?? {};
+  if (typeof email !== "string" || !email.trim() || typeof password !== "string") {
+    res.status(400).json({ error: "Укажите почту и пароль" });
+    return;
+  }
+  req.body.email = email.trim().toLowerCase();
+  next();
+}
