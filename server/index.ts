@@ -1,16 +1,9 @@
-import { randomUUID } from "node:crypto";
+import type { Card } from "./types/card.ts";
 import express from "express";
 import type { ErrorRequestHandler } from "express";
 
 const app = express();
 app.use(express.json());
-
-type Card = {
-  id: string;
-  title: string;
-  isDone: boolean;
-  isUrgent?: boolean;
-};
 
 const cards: Card[] = [
   {
