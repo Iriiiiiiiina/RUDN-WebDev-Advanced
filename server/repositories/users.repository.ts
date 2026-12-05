@@ -19,3 +19,12 @@ export async function create(email: string, passwordHash: string): Promise<User 
     throw error;
   }
 }
+
+export async function findByEmailWithHash(email: string): Promise<(User & { passwordHash: string }) | null> {
+  const result = await pool.query<UserRow & { password_hash: string }>(
+    "SELECT id, email, display_name, role, password_hash FROM users WHERE email = $1",
+    [email],
+  );
+  const row = result.rows[0];
+  return row ? { ...toUser(row), passwordHash: row.password_hash } : null;
+}
