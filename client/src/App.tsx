@@ -5,10 +5,13 @@ import { NewCardForm } from "./components/NewCardForm/NewCardForm";
 import styles from "./App.module.css";
 import { fetchCards } from "./api/cards";
 
+import { useBoardFiltersStore } from "./store/boardFiltersStore";
+
 function App() {
+  const hideDone = useBoardFiltersStore((state) => state.hideDone);
   const { data: cards, isLoading } = useQuery({
-    queryKey: ["cards"],
-    queryFn: fetchCards,
+    queryKey: ["cards", hideDone],
+    queryFn: () => fetchCards(hideDone),
   });
 
   if (isLoading) {
