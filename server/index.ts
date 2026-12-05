@@ -1,30 +1,13 @@
-import * as cardsService from "./services/cards.service.ts";
+import * as cardsController from "./controllers/cards.controller.ts";
 import express from "express";
 import type { ErrorRequestHandler } from "express";
 
 const app = express();
 app.use(express.json());
 
-app.get("/cards", async (_req, res) => {
-  res.json(await cardsService.getAll());
-});
-
-app.post("/cards", async (req, res) => {
-  const title: unknown = req.body?.title;
-  if (typeof title !== "string" || !title.trim()) {
-    res.status(400).json({ error: "title обязателен и не может быть пустым" });
-    return;
-  }
-  res.status(201).json(await cardsService.create(title.trim()));
-});
-
-app.delete("/cards/:id", async (req, res) => {
-  if (!(await cardsService.remove(req.params.id))) {
-    res.status(404).json({ error: "Карточка не найдена" });
-    return;
-  }
-  res.status(204).end();
-});
+app.get("/cards", cardsController.getAll);
+app.post("/cards", cardsController.create);
+app.delete("/cards/:id", cardsController.remove);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Адрес не найден" });
