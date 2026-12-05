@@ -1,3 +1,4 @@
+import { pool } from "./db/pool.ts";
 import { cardsRouter } from "./routes/cards.routes.ts";
 import express from "express";
 import type { ErrorRequestHandler } from "express";
@@ -20,6 +21,9 @@ const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   res.status(500).json({ error: "Внутренняя ошибка сервера" });
 };
 app.use(handleError);
+
+const check = await pool.query("SELECT count(*) FROM cards");
+console.log("Карточек в базе:", check.rows[0].count);
 
 app.listen(3001, () => {
   console.log("Сервер запущен: http://localhost:3001");
