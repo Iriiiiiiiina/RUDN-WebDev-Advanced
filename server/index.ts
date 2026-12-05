@@ -1,13 +1,11 @@
-import * as cardsController from "./controllers/cards.controller.ts";
+import { cardsRouter } from "./routes/cards.routes.ts";
 import express from "express";
 import type { ErrorRequestHandler } from "express";
 
 const app = express();
 app.use(express.json());
 
-app.get("/cards", cardsController.getAll);
-app.post("/cards", cardsController.create);
-app.delete("/cards/:id", cardsController.remove);
+app.use("/cards", cardsRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Адрес не найден" });
