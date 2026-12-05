@@ -6,12 +6,7 @@ export async function getAll(_req: Request, res: Response) {
 }
 
 export async function create(req: Request, res: Response) {
-  const title: unknown = req.body?.title;
-  if (typeof title !== "string" || !title.trim()) {
-    res.status(400).json({ error: "title обязателен и не может быть пустым" });
-    return;
-  }
-  res.status(201).json(await cardsService.create(title.trim()));
+  res.status(201).json(await cardsService.create(req.body.title));
 }
 
 export async function remove(req: Request<{ id: string }>, res: Response) {
