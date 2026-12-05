@@ -22,6 +22,7 @@ export function BoardColumn(props: Props) {
         {visibleCards.map((card) => (
           <BoardCard
             key={card.id}
+            id={card.id}
             title={card.title}
             isDone={card.isDone}
           />
